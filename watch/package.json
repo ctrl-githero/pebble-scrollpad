@@ -1,0 +1,29 @@
+{
+  "author": "CaliperMan",
+  "keywords": [
+    "pebble-app"
+  ],
+  "name": "pebble-video-remote",
+  "pebble": {
+    "displayName": "ScrollPad",
+    "messageKeys": {
+      "Cmd": 10000,
+      "Status": 10001
+    },
+    "resources": {
+      "media": []
+    },
+    "sdkVersion": "3",
+    "targetPlatforms": [
+      "emery",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "uuid": "430fd7b5-bef4-4bd5-b6e7-053b1da7047a",
+    "enableMultiJS": true
+  },
+  "private": true,
+  "version": "0.5.0"
+}
