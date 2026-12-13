@@ -39,3 +39,5 @@ Source code: https://github.com/ctrl-githero/pebble-scrollpad
 **Category suggestion:** Remote / Tools
 **Screenshots:** screenshots/scrollpad-v0.5.0-emery.png, screenshots/scrollpad-v0.5.0-gabbro.png
 **Icon:** screenshots/logo.png
+
+Credits: architecture inspired by Pebble Mouse by TheBart91 (MIT) — https://github.com/TheBart91/pebble-mouse

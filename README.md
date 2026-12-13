@@ -47,6 +47,10 @@ The companion listens only on the phone's loopback interface; nothing is exposed
 - `watch/` — Pebble C watchapp + PebbleKit JS (`pebble build`)
 - `android/` — companion app (plain Java, no external dependencies)
 
+## Credits
+
+ScrollPad's architecture was inspired by [Pebble Mouse](https://github.com/TheBart91/pebble-mouse) by TheBart91 (MIT) — in particular the approach of routing watch commands through PebbleKit JS to a phone-local channel, where an Android accessibility service injects the gestures. Thanks for open-sourcing it.
+
 ## License
 
 MIT © CaliperMan
@@ -62,3 +66,5 @@ ScrollPad 让你用 Pebble 手表遥控手机上的短视频 app（抖音、TikT
 **安装**：伴侣 APK 不在应用商店，从本仓库 **GitHub Releases** 页面下载安装；打开后按「首次设置」向导五步走完（解除受限制设置 → 开无障碍 → 电池不受限 → 通知权限 → 启动管理，另在最近任务里锁定）；再通过 Pebble app 装手表包。伴侣界面按手机语言自动中英切换。
 
 **原理**：手表手势 → 蓝牙 → Pebble app 内插件 → 手机本机回环通道 → 伴侣 app 无障碍手势。服务只监听本机，不暴露到局域网；无障碍只注入手势，不读取屏幕内容。
+
+**致谢**：ScrollPad 的架构灵感来自 TheBart91 的 [Pebble Mouse](https://github.com/TheBart91/pebble-mouse)（MIT）——尤其是经 PebbleKit JS 把手表指令转到手机本机通道、再由安卓无障碍服务注入手势的做法。感谢开源。
