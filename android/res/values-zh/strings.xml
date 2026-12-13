@@ -52,5 +52,6 @@
     <string name="go_allow">去允许 ›</string>
     <string name="notif_channel">ScrollPad 保活</string>
     <string name="notif_title">ScrollPad 运行中</string>
-    <string name="notif_text">手表遥控待命，点按打开</string>
+    <string name="notif_text">手表遥控待命，点按在手表启动</string>
+    <string name="launch_button">在手表上启动 ScrollPad</string>
 </resources>

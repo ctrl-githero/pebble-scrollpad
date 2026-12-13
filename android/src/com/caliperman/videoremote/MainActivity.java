@@ -227,6 +227,11 @@ public class MainActivity extends Activity {
         });
         root.addView(test);
 
+        // v0.5.3: launch on watch via MacroDroid broadcast (PebbleKit2 IPC blocked on Honor)
+        Button launch = actionButton(getString(R.string.launch_button), false);
+        launch.setOnClickListener(v -> WatchLauncher.launch(this, "button"));
+        root.addView(launch);
+
         // Usage
         LinearLayout usage = card();
         usage.addView(text(getString(R.string.usage_title), 13, ACCENT, true));
@@ -256,6 +261,10 @@ public class MainActivity extends Activity {
         diag.addView(diagText);
         root.addView(diag);
 
+        if (getIntent() != null && getIntent().getBooleanExtra("launch_watch", false)) {
+            android.widget.Toast.makeText(this, "ScrollPad: launching on watch via MacroDroid...", android.widget.Toast.LENGTH_SHORT).show();
+            WatchLauncher.launch(this, "notification");
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
         scroll.addView(root);
@@ -365,8 +374,19 @@ public class MainActivity extends Activity {
                     + "last    " + Diag.lastCmd + " @ " + Diag.lastCmdAt + "\n"
                     + "exec    " + Diag.lastExecResult + "\n"
                     + "gesture " + Diag.lastGestureResult + "\n"
-                    + "test    " + Diag.lastTestResult);
+                    + "test    " + Diag.lastTestResult + "\n"
+                    + "launch  " + Diag.launchResult);
         } catch (Throwable ignored) {}
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("launch_watch", false)) {
+            android.widget.Toast.makeText(this, "ScrollPad: launching on watch via MacroDroid...", android.widget.Toast.LENGTH_SHORT).show();
+            WatchLauncher.launch(this, "notification");
+        }
     }
 
     @Override

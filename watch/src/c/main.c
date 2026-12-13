@@ -49,6 +49,23 @@ static uint32_t s_touch_start_ms = 0;
 
 // Pending single tap (waiting to see if it becomes a double-tap)
 static AppTimer *s_tap_timer = NULL;
+// Settings (Clay config page, persisted): like vibration
+// 0 off, 1 light (default), 2 standard, 3 strong.
+static int s_like_vibe = 1;
+static bool s_quiet_remind = false;
+#define PERSIST_LIKE_VIBE 1
+#define PERSIST_QUIET_REMIND 2
+static void like_vibrate(void) {
+  if (quiet_time_is_active()) return;
+  static const uint32_t light[] = {35};
+  static const uint32_t strong[] = {180, 80, 180};
+  switch (s_like_vibe) {
+    case 0: break;
+    case 2: vibes_short_pulse(); break;
+    case 3: vibes_enqueue_custom_pattern((VibePattern){strong, 3}); break;
+    default: vibes_enqueue_custom_pattern((VibePattern){light, 1}); break;
+  }
+}
 
 static uint32_t now_ms(void) {
   time_t sec;
@@ -132,7 +149,7 @@ static void send_cmd_v(uint8_t cmd, const char *label, bool vibrate) {
   snprintf(s_send_result, sizeof(s_send_result), "sending %s (%s)",
            label, result_name(res));
   layer_mark_dirty(s_canvas);
-  if (vibrate) vibes_short_pulse();  // double-tap like only (Jay)
+  if (vibrate) like_vibrate();  // double-tap like only (Jay)
 }
 
 static void outbox_sent(DictionaryIterator *iter, void *context) {
@@ -234,6 +251,23 @@ static void click_config(void *context) {
 }
 
 static void inbox_received(DictionaryIterator *iter, void *context) {
+  Tuple *lv = dict_find(iter, MESSAGE_KEY_LikeVibe);
+  if (lv) {
+    int v = (lv->type == TUPLE_CSTRING) ? atoi(lv->value->cstring)
+                                        : (int)lv->value->int32;
+    if (v >= 0 && v <= 3) {
+      s_like_vibe = v;
+      persist_write_int(PERSIST_LIKE_VIBE, v);
+      like_vibrate();  // preview the chosen strength
+    }
+  }
+  Tuple *qr = dict_find(iter, MESSAGE_KEY_QuietRemind);
+  if (qr) {
+    s_quiet_remind = (qr->type == TUPLE_CSTRING)
+        ? (strcmp(qr->value->cstring, "true") == 0)
+        : (qr->value->int32 != 0);
+    persist_write_bool(PERSIST_QUIET_REMIND, s_quiet_remind);
+  }
   Tuple *t = dict_find(iter, MESSAGE_KEY_Status);
   if (t && t->type == TUPLE_CSTRING) {
     // Format from companion: "OK <text>" or "ERR <text>"
@@ -437,6 +471,14 @@ static void init(void) {
 
   touch_service_subscribe(touch_handler, NULL);
 
+  if (persist_exists(PERSIST_LIKE_VIBE))
+    s_like_vibe = persist_read_int(PERSIST_LIKE_VIBE);
+  if (persist_exists(PERSIST_QUIET_REMIND))
+    s_quiet_remind = persist_read_bool(PERSIST_QUIET_REMIND);
+  // No API exists to enable Quiet Time from a watchapp
+  // (quiet_time_is_active() is read-only); optionally remind instead.
+  if (s_quiet_remind && !quiet_time_is_active())
+    snprintf(s_status, sizeof(s_status), "Quiet Time off");
   window_stack_push(s_window, true);
   // HELLO ping so the phone replies PONG and both sides show life signs.
   app_timer_register(600, hello_timer_cb, NULL);

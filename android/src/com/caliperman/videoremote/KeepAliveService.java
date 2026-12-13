@@ -38,9 +38,14 @@ public class KeepAliveService extends Service {
                     "keepalive", getString(R.string.notif_channel),
                     NotificationManager.IMPORTANCE_LOW));
         }
-        PendingIntent pi = PendingIntent.getActivity(this, 0,
-                new Intent(this, MainActivity.class),
-                PendingIntent.FLAG_IMMUTABLE);
+        Intent open = new Intent(this, MainActivity.class);
+        open.putExtra("launch_watch", true);
+        open.setData(android.net.Uri.parse("scrollpad://open"));
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(this, "keepalive")
                 .setContentTitle(getString(R.string.notif_title))
                 .setContentText(getString(R.string.notif_text))

@@ -52,5 +52,6 @@
     <string name="go_allow">Allow ›</string>
     <string name="notif_channel">ScrollPad keep-alive</string>
     <string name="notif_title">ScrollPad is running</string>
-    <string name="notif_text">Watch remote ready — tap to open</string>
+    <string name="notif_text">Watch remote ready — tap to launch on watch</string>
+    <string name="launch_button">Launch ScrollPad on watch</string>
 </resources>

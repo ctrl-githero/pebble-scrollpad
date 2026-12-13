@@ -26,6 +26,7 @@ public final class Diag {
     public static volatile String lastStatusSent = "-";
     public static volatile String lastStatusResult = "-";
     public static volatile String lastTestResult = "-";
+    public static volatile String launchResult = "-";
     public static volatile String pickerSelected = "(querying)";
     public static volatile String eligibleApps = "-";
     public static volatile String selfCheck = "-";
@@ -65,6 +66,7 @@ public final class Diag {
         lastGestureResult = p.getString("lastGestureResult", "-");
         lastStatusSent = p.getString("lastStatusSent", "-");
         lastStatusResult = p.getString("lastStatusResult", "-");
+        launchResult = p.getString("launchResult", "-");
     }
 
     public static synchronized void persist() {
@@ -82,6 +84,7 @@ public final class Diag {
                 .putString("lastGestureResult", lastGestureResult)
                 .putString("lastStatusSent", lastStatusSent)
                 .putString("lastStatusResult", lastStatusResult)
+                .putString("launchResult", launchResult)
                 .apply();
     }
 

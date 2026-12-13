@@ -1,3 +1,7 @@
+var Clay = require('./clay.js');
+var clayConfig = require('./config.json');
+var clay = new Clay(clayConfig);
+
 // ScrollPad pkjs — runs inside Pebble app on phone.
 // Watch Cmd -> HTTP GET http://127.0.0.1:18765/cmd?c=<name> -> companion
 // accessibility gesture. Localhost only: no WiFi, no LAN IP, no PIN
