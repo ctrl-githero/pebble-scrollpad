@@ -6,6 +6,8 @@ Control short-video apps (Douyin, TikTok, Instagram Reels, YouTube Shorts, …) 
 
 ![ScrollPad on Pebble Time 2](screenshots/scrollpad-v0.5.0-emery.png) ![ScrollPad on Pebble Round 2](screenshots/scrollpad-v0.5.0-gabbro.png)
 
+Enjoying ScrollPad? [Buy me a coffee](https://ko-fi.com/caliperman).
+
 ## Features
 
 - **Swipe up / down** on the watch — next / previous video
