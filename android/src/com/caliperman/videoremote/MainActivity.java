@@ -15,6 +15,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Toast;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -36,6 +37,7 @@ public class MainActivity extends Activity {
     private static final int AMBER = Color.parseColor("#F5A623");
 
     private TextView accValue, serverValue, cmdValue, diagText;
+
     private TextView chkAppInfo, chkAcc, chkBattery, chkNotif;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresher = new Runnable() {
@@ -164,7 +166,9 @@ public class MainActivity extends Activity {
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(dp(14), 0, 0, 0);
         titles.addView(text("ScrollPad", 24, TEXT, true));
-        titles.addView(text(getString(R.string.subtitle), 13, MUTED, false));
+        String ver = "?";
+        try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable ignored) {}
+        titles.addView(text(getString(R.string.subtitle, ver), 13, MUTED, false));
         header.addView(titles);
         root.addView(header);
 
@@ -227,10 +231,20 @@ public class MainActivity extends Activity {
         });
         root.addView(test);
 
-        // v0.5.3: launch on watch via MacroDroid broadcast (PebbleKit2 IPC blocked on Honor)
+        // v0.6.3: direct PebbleKit2 startApp (MacroDroid only as fallback)
         Button launch = actionButton(getString(R.string.launch_button), false);
         launch.setOnClickListener(v -> WatchLauncher.launch(this, "button"));
         root.addView(launch);
+
+        // v0.6.4: restore swiped-away keep-alive notification
+        Button restore = actionButton(getString(R.string.restore_notif_button), false);
+        restore.setOnClickListener(v -> {
+            KeepAliveService.restoreNotification(this);
+            Toast.makeText(this, R.string.restore_notif_done,
+                    Toast.LENGTH_SHORT).show();
+        });
+        root.addView(restore);
+
 
         // Usage
         LinearLayout usage = card();
@@ -262,7 +276,6 @@ public class MainActivity extends Activity {
         root.addView(diag);
 
         if (getIntent() != null && getIntent().getBooleanExtra("launch_watch", false)) {
-            android.widget.Toast.makeText(this, "ScrollPad: launching on watch via MacroDroid...", android.widget.Toast.LENGTH_SHORT).show();
             WatchLauncher.launch(this, "notification");
         }
         ScrollView scroll = new ScrollView(this);
@@ -270,6 +283,7 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
     }
+
 
     private void safeStart(Intent i) {
         try { startActivity(i); } catch (Throwable ignored) {}
@@ -384,7 +398,6 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (intent != null && intent.getBooleanExtra("launch_watch", false)) {
-            android.widget.Toast.makeText(this, "ScrollPad: launching on watch via MacroDroid...", android.widget.Toast.LENGTH_SHORT).show();
             WatchLauncher.launch(this, "notification");
         }
     }
@@ -392,6 +405,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        KeepAliveService.restoreNotification(this);
         handler.post(refresher);
     }
 

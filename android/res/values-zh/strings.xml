@@ -2,7 +2,7 @@
 <resources>
     <string name="service_label">ScrollPad 手势服务</string>
     <string name="service_desc">接收 Pebble 手表指令，在短视频 app 里执行上滑/下滑/点击/双击手势。只做手势注入，不读取屏幕内容。</string>
-    <string name="subtitle">Pebble 短视频遥控 · v0.5.0</string>
+    <string name="subtitle">Pebble 短视频遥控 · v%1$s</string>
     <string name="guide_title">首次设置（按顺序点，每步回来自动刷新状态）</string>
     <string name="step1_title">① 解除受限制设置</string>
     <string name="step1_desc">打开应用管理页 → 右上角 ⋮ → 允许受限制的设置（荣耀拦截无障碍时必做）</string>
@@ -53,5 +53,7 @@
     <string name="notif_channel">ScrollPad 保活</string>
     <string name="notif_title">ScrollPad 运行中</string>
     <string name="notif_text">手表遥控待命，点按在手表启动</string>
-    <string name="launch_button">在手表上启动 ScrollPad</string>
+    <string name="launch_button">打开手表应用</string>
+    <string name="restore_notif_button">恢复通知</string>
+    <string name="restore_notif_done">通知已恢复</string>
 </resources>

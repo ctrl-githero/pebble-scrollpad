@@ -17,6 +17,10 @@ import android.os.PowerManager;
  *  Honor kills the background process minutes after leaving the app and
  *  watch commands silently stop working. */
 public class KeepAliveService extends Service {
+    static final String ACTION_LAUNCH_WATCH_SILENT =
+            "com.caliperman.scrollpad.LAUNCH_WATCH_SILENT";
+    static final String ACTION_REPOST_NOTIFICATION =
+            "com.caliperman.scrollpad.REPOST_NOTIFICATION";
     private PowerManager.WakeLock wakeLock;
 
     public static void start(Context ctx) {
@@ -24,6 +28,44 @@ public class KeepAliveService extends Service {
             Intent i = new Intent(ctx, KeepAliveService.class);
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
             else ctx.startService(i);
+        } catch (Throwable ignored) {}
+    }
+
+    /** v0.6.4: notification swiped away never returned (only posted
+     *  in onCreate). Re-starting the service now re-posts it. */
+    public static void restoreNotification(Context ctx) {
+        try {
+            Intent i = new Intent(ctx, KeepAliveService.class);
+            i.setAction(ACTION_REPOST_NOTIFICATION);
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
+            else ctx.startService(i);
+        } catch (Throwable ignored) {}
+    }
+
+    private Notification buildNotification() {
+        // Notification tap must be SILENT — no companion UI flash.
+        Intent launch = new Intent(this, KeepAliveService.class);
+        launch.setAction(ACTION_LAUNCH_WATCH_SILENT);
+        PendingIntent pi = PendingIntent.getService(this, 0, launch,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return new Notification.Builder(this, "keepalive")
+                .setContentTitle(getString(R.string.notif_title))
+                .setContentText(getString(R.string.notif_text))
+                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .build();
+    }
+
+    private void postForeground() {
+        try {
+            Notification n = buildNotification();
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(1, n,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(1, n);
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -38,29 +80,7 @@ public class KeepAliveService extends Service {
                     "keepalive", getString(R.string.notif_channel),
                     NotificationManager.IMPORTANCE_LOW));
         }
-        Intent open = new Intent(this, MainActivity.class);
-        open.putExtra("launch_watch", true);
-        open.setData(android.net.Uri.parse("scrollpad://open"));
-        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, open,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification n = new Notification.Builder(this, "keepalive")
-                .setContentTitle(getString(R.string.notif_title))
-                .setContentText(getString(R.string.notif_text))
-                .setSmallIcon(android.R.drawable.ic_media_play)
-                .setContentIntent(pi)
-                .setOngoing(true)
-                .build();
-        try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(1, n,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-            } else {
-                startForeground(1, n);
-            }
-        } catch (Throwable ignored) {}
+        postForeground();
         try {
             PowerManager pm = (PowerManager)
                     getSystemService(Context.POWER_SERVICE);
@@ -76,7 +96,12 @@ public class KeepAliveService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        postForeground();
         CmdServer.ensureStarted(this);
+        if (intent != null
+                && ACTION_LAUNCH_WATCH_SILENT.equals(intent.getAction())) {
+            WatchLauncher.launch(this, "notification-silent");
+        }
         return START_STICKY;
     }
 

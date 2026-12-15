@@ -2,7 +2,7 @@
 <resources>
     <string name="service_label">ScrollPad gesture service</string>
     <string name="service_desc">Receives Pebble watch commands and performs swipe up / swipe down / tap / double-tap gestures in short-video apps. Gesture injection only; never reads screen content.</string>
-    <string name="subtitle">Pebble short-video remote · v0.5.0</string>
+    <string name="subtitle">Pebble short-video remote · v%1$s</string>
     <string name="guide_title">First-time setup (tap in order; status refreshes on return)</string>
     <string name="step1_title">① Allow restricted settings</string>
     <string name="step1_desc">Open app info → ⋮ top-right → Allow restricted settings (required when Honor blocks accessibility)</string>
@@ -53,5 +53,7 @@
     <string name="notif_channel">ScrollPad keep-alive</string>
     <string name="notif_title">ScrollPad is running</string>
     <string name="notif_text">Watch remote ready — tap to launch on watch</string>
-    <string name="launch_button">Launch ScrollPad on watch</string>
+    <string name="launch_button">Open watch app</string>
+    <string name="restore_notif_button">Restore notification</string>
+    <string name="restore_notif_done">Notification restored</string>
 </resources>
